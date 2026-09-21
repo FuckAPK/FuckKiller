@@ -9,7 +9,3 @@ android {
         minSdk = 30
     }
 }
-
-dependencies {
-    implementation(libs.androidx.preference.ktx)
-}
