@@ -108,24 +108,26 @@ class MainHook : IXposedHookLoadPackage {
             }
         }
 
-        XposedBridge.hookAllConstructors(activityManagerConstants, object : XC_MethodHook() {
-            override fun afterHookedMethod(param: MethodHookParam) {
-                mapOf(
-                    "CUR_MAX_CACHED_PROCESSES" to MAX_CACHED_PROCESSES,
-                    "CUR_MAX_EMPTY_PROCESSES" to MAX_CACHED_PROCESSES / 2,
-                    "CUR_TRIM_EMPTY_PROCESSES" to MAX_CACHED_PROCESSES / 4,
-                    "CUR_TRIM_CACHED_PROCESSES" to MAX_CACHED_PROCESSES / 6
-                ).forEach { (name, value) ->
-                    runCatching {
-                        XposedHelpers.setIntField(param.thisObject, name, value)
-                    }.onSuccess {
-                        XposedBridge.log("Set $name = $value")
-                    }.onFailure {
-                        XposedBridge.log(it)
+        runCatching {
+            XposedBridge.hookAllConstructors(activityManagerConstants, object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    mapOf(
+                        "CUR_MAX_CACHED_PROCESSES" to MAX_CACHED_PROCESSES,
+                        "CUR_MAX_EMPTY_PROCESSES" to MAX_CACHED_PROCESSES / 2,
+                        "CUR_TRIM_EMPTY_PROCESSES" to MAX_CACHED_PROCESSES / 4,
+                        "CUR_TRIM_CACHED_PROCESSES" to MAX_CACHED_PROCESSES / 6
+                    ).forEach { (name, value) ->
+                        runCatching {
+                            XposedHelpers.setIntField(param.thisObject, name, value)
+                        }.onSuccess {
+                            XposedBridge.log("Set $name = $value")
+                        }.onFailure {
+                            XposedBridge.log(it)
+                        }
                     }
                 }
-            }
-        })
+            })
+        }.onFailure { XposedBridge.log(it) }
     }
 
     private fun hookRecentTask(recentTasks: Class<*>) {
@@ -143,7 +145,7 @@ class MainHook : IXposedHookLoadPackage {
                     }
                 }
             )
-        }
+        }.onFailure { XposedBridge.log(it) }
     }
 
     companion object {
